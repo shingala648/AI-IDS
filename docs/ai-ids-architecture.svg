@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">AI-IDS Basic Architecture</title>
+  <desc id="desc">A three-stage architecture diagram showing a local synthetic server generating cloud activity and audit logs, an AI-IDS detection tool monitoring and analyzing those logs, and detection output containing alerts, risk scores, and attack details. Public CloudTrail samples are shown as an optional validation input.</desc>
+
+  <defs>
+    <linearGradient id="pageGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="1" stop-color="#f7f9fc"/>
+    </linearGradient>
+    <linearGradient id="sourceGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eaf3ff"/>
+      <stop offset="1" stop-color="#d9eaff"/>
+    </linearGradient>
+    <linearGradient id="toolGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0ebff"/>
+      <stop offset="1" stop-color="#e5ddff"/>
+    </linearGradient>
+    <linearGradient id="outputGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0f0"/>
+      <stop offset="1" stop-color="#ffe0e0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#172b4d" flood-opacity="0.12"/>
+    </filter>
+    <filter id="smallShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#172b4d" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="13" markerHeight="13" refX="11" refY="6.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L13,6.5 L0,13 Z" fill="#257de0"/>
+    </marker>
+    <marker id="arrowAqua" markerWidth="13" markerHeight="13" refX="11" refY="6.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L13,6.5 L0,13 Z" fill="#00a888"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="13" markerHeight="13" refX="11" refY="6.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L13,6.5 L0,13 Z" fill="#dc3c3d"/>
+    </marker>
+    <style>
+      .title { font: 700 42px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #191919; }
+      .subtitle { font: 400 20px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #666666; }
+      .stage-title { font: 700 28px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #191919; }
+      .stage-subtitle { font: 500 17px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #666666; }
+      .item { font: 500 20px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #191919; }
+      .item-small { font: 400 17px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #666666; }
+      .arrow-label { font: 600 17px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #257de0; }
+      .optional-label { font: 600 16px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #007c68; }
+      .footer { font: 500 16px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #666666; }
+      .badge { font: 700 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ffffff; letter-spacing: 1.2px; }
+      .output-item { font: 600 19px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #191919; }
+    </style>
+  </defs>
+
+  <!-- Page -->
+  <rect width="1600" height="900" fill="url(#pageGradient)"/>
+  <rect x="42" y="42" width="1516" height="816" rx="28" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="800" y="112" text-anchor="middle" class="title">AI-IDS — Basic Detection Architecture</text>
+  <text x="800" y="148" text-anchor="middle" class="subtitle">Local synthetic cloud activity → AI-powered detection → actionable security output</text>
+  <line x1="148" y1="184" x2="1452" y2="184" stroke="#e7e7e7" stroke-width="2"/>
+
+  <!-- Flow stage labels -->
+  <g aria-label="Three stages">
+    <rect x="130" y="214" width="310" height="34" rx="17" fill="#257de0"/>
+    <text x="285" y="237" text-anchor="middle" class="badge">1  GENERATE ACTIVITY</text>
+    <rect x="645" y="214" width="310" height="34" rx="17" fill="#6a4ce2"/>
+    <text x="800" y="237" text-anchor="middle" class="badge">2  ANALYZE LOGS</text>
+    <rect x="1160" y="214" width="310" height="34" rx="17" fill="#dc3c3d"/>
+    <text x="1315" y="237" text-anchor="middle" class="badge">3  REPORT FINDINGS</text>
+  </g>
+
+  <!-- Synthetic server card -->
+  <g filter="url(#shadow)">
+    <rect x="100" y="275" width="410" height="430" rx="24" fill="url(#sourceGradient)" stroke="#257de0" stroke-width="3"/>
+  </g>
+  <text x="305" y="326" text-anchor="middle" class="stage-title">Synthetic Cloud Server</text>
+  <text x="305" y="356" text-anchor="middle" class="stage-subtitle">Local Docker / Python simulation</text>
+
+  <!-- Server icon -->
+  <g transform="translate(137 385)" aria-hidden="true">
+    <rect x="0" y="0" width="64" height="55" rx="8" fill="#257de0"/>
+    <rect x="10" y="10" width="44" height="9" rx="4" fill="#ffffff" opacity="0.95"/>
+    <rect x="10" y="27" width="30" height="9" rx="4" fill="#ffffff" opacity="0.75"/>
+    <circle cx="49" cy="31.5" r="4" fill="#ffffff"/>
+    <rect x="0" y="68" width="64" height="9" rx="4" fill="#257de0" opacity="0.7"/>
+  </g>
+
+  <g>
+    <circle cx="232" cy="406" r="6" fill="#257de0"/>
+    <text x="250" y="413" class="item">Fake users and IAM roles</text>
+    <circle cx="232" cy="457" r="6" fill="#257de0"/>
+    <text x="250" y="464" class="item">Fake storage/resources</text>
+    <circle cx="232" cy="508" r="6" fill="#257de0"/>
+    <text x="250" y="515" class="item">Normal activity</text>
+    <circle cx="232" cy="559" r="6" fill="#dc3c3d"/>
+    <text x="250" y="566" class="item">Attack-like activity</text>
+    <circle cx="232" cy="610" r="6" fill="#257de0"/>
+    <text x="250" y="617" class="item">Audit/security logs</text>
+  </g>
+  <rect x="137" y="649" width="336" height="36" rx="18" fill="#ffffff" opacity="0.78"/>
+  <text x="305" y="673" text-anchor="middle" class="item-small">No real AWS attack required</text>
+
+  <!-- AI-IDS card -->
+  <g filter="url(#shadow)">
+    <rect x="595" y="275" width="410" height="430" rx="24" fill="url(#toolGradient)" stroke="#6a4ce2" stroke-width="3"/>
+  </g>
+  <text x="800" y="326" text-anchor="middle" class="stage-title">AI-IDS Detection Tool</text>
+  <text x="800" y="356" text-anchor="middle" class="stage-subtitle">Installed / configured locally</text>
+
+  <!-- AI icon -->
+  <g transform="translate(634 388)" aria-hidden="true">
+    <circle cx="35" cy="35" r="31" fill="#6a4ce2"/>
+    <path d="M20 46 L31 20 L42 46 M24 38 H38" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="52" cy="19" r="5" fill="#ffffff"/>
+  </g>
+
+  <g>
+    <circle cx="729" cy="406" r="6" fill="#6a4ce2"/>
+    <text x="747" y="413" class="item">Log monitor</text>
+    <circle cx="729" cy="457" r="6" fill="#6a4ce2"/>
+    <text x="747" y="464" class="item">Detection engine</text>
+    <circle cx="729" cy="508" r="6" fill="#6a4ce2"/>
+    <text x="747" y="515" class="item">Risk scoring</text>
+    <circle cx="729" cy="559" r="6" fill="#6a4ce2"/>
+    <text x="747" y="566" class="item">Event correlation</text>
+    <circle cx="729" cy="610" r="6" fill="#6a4ce2"/>
+    <text x="747" y="617" class="item">Alert generator</text>
+  </g>
+  <rect x="632" y="649" width="336" height="36" rx="18" fill="#ffffff" opacity="0.78"/>
+  <text x="800" y="673" text-anchor="middle" class="item-small">Rules first; ML can be added later</text>
+
+  <!-- Detection output card -->
+  <g filter="url(#shadow)">
+    <rect x="1090" y="275" width="410" height="430" rx="24" fill="url(#outputGradient)" stroke="#dc3c3d" stroke-width="3"/>
+  </g>
+  <text x="1295" y="326" text-anchor="middle" class="stage-title">Detection Output</text>
+  <text x="1295" y="356" text-anchor="middle" class="stage-subtitle">Alert and investigation details</text>
+
+  <!-- Alert icon -->
+  <g transform="translate(1129 385)" aria-hidden="true">
+    <path d="M35 0 L70 63 H0 Z" fill="#dc3c3d"/>
+    <rect x="31" y="20" width="8" height="24" rx="4" fill="#ffffff"/>
+    <circle cx="35" cy="53" r="4" fill="#ffffff"/>
+  </g>
+
+  <g>
+    <circle cx="1224" cy="406" r="6" fill="#dc3c3d"/>
+    <text x="1242" y="413" class="output-item">Suspicious activity alert</text>
+    <circle cx="1224" cy="457" r="6" fill="#dc3c3d"/>
+    <text x="1242" y="464" class="output-item">Risk score and severity</text>
+    <circle cx="1224" cy="508" r="6" fill="#dc3c3d"/>
+    <text x="1242" y="515" class="output-item">Attack type</text>
+    <circle cx="1224" cy="559" r="6" fill="#dc3c3d"/>
+    <text x="1242" y="566" class="output-item">Actor/resource details</text>
+    <circle cx="1224" cy="610" r="6" fill="#dc3c3d"/>
+    <text x="1242" y="617" class="output-item">Evidence event IDs</text>
+  </g>
+  <rect x="1127" y="649" width="336" height="36" rx="18" fill="#ffffff" opacity="0.78"/>
+  <text x="1295" y="673" text-anchor="middle" class="item-small">Example: IAM role abuse detected</text>
+
+  <!-- Main arrows -->
+  <path d="M510 490 H582" fill="none" stroke="#257de0" stroke-width="7" stroke-linecap="round" marker-end="url(#arrowBlue)"/>
+  <text x="546" y="465" text-anchor="middle" class="arrow-label">audit logs</text>
+  <path d="M1005 490 H1077" fill="none" stroke="#6a4ce2" stroke-width="7" stroke-linecap="round" marker-end="url(#arrowRed)"/>
+  <text x="1041" y="465" text-anchor="middle" class="arrow-label" fill="#6a4ce2">analysis</text>
+
+  <!-- Optional validation input -->
+  <g filter="url(#smallShadow)">
+    <rect x="315" y="760" width="970" height="64" rx="18" fill="#f2fbf9" stroke="#00a888" stroke-width="2" stroke-dasharray="8 7"/>
+  </g>
+  <circle cx="355" cy="792" r="16" fill="#00a888"/>
+  <path d="M348 792 L353 797 L363 786" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="390" y="786" class="optional-label">Optional validation input:</text>
+  <text x="390" y="808" class="item-small">Public CloudTrail / security-log samples can test the parser and normalizer.</text>
+  <path d="M800 760 V716" fill="none" stroke="#00a888" stroke-width="3" stroke-dasharray="7 7" marker-end="url(#arrowAqua)"/>
+
+  <!-- Footer -->
+  <text x="800" y="850" text-anchor="middle" class="footer">Basic MVP principle: simulate the environment locally, detect explainably, and expand later.</text>
+</svg>

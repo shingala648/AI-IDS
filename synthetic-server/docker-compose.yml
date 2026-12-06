@@ -1,0 +1,12 @@
+services:
+  synthetic-server:
+    build: .
+    container_name: ai-ids-synthetic-server
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AUDIT_LOG_PATH: /app/logs/audit.jsonl
+      RESET_LOG_ON_START: "true"
+    volumes:
+      - ./logs:/app/logs
+    restart: "no"

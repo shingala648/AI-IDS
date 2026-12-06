@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-IDS Console</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142033;
+      --muted: #657287;
+      --faint: #8d9aae;
+      --paper: #f5f7fa;
+      --panel: #ffffff;
+      --navy: #142033;
+      --navy-2: #20314b;
+      --line: #dfe5ed;
+      --blue: #257de0;
+      --purple: #6a4ce2;
+      --critical: #c93436;
+      --critical-soft: #fff0f0;
+      --amber: #a96d00;
+      --amber-soft: #fff7df;
+      --good: #087d25;
+      --good-soft: #edf9f0;
+      --shadow: 0 14px 35px rgba(20, 32, 51, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    .topbar { background: var(--navy); color: white; border-bottom: 4px solid var(--blue); }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 18px 28px 20px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border: 1px solid #83b5f1; border-radius: 9px; color: #d8e9ff; font-weight: 800; letter-spacing: -.08em; }
+    .brand-name { font-size: 1.12rem; font-weight: 760; letter-spacing: .01em; }
+    .brand-context { color: #aabbd2; font-size: .82rem; margin-top: 2px; }
+    .top-status { color: #c9f0d1; font-size: .86rem; display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #47c968; box-shadow: 0 0 0 4px rgba(71, 201, 104, .17); }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 28px; }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 7px; font-size: clamp(1.75rem, 3vw, 2.55rem); line-height: 1.08; letter-spacing: -.045em; }
+    h2 { font-size: 1.05rem; line-height: 1.2; margin-bottom: 15px; }
+    h3 { font-size: .93rem; margin-bottom: 6px; }
+    .subtitle { margin: 0; color: var(--muted); max-width: 640px; }
+    .intro-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .button { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--panel); color: var(--ink); font-weight: 650; }
+    .button:hover, .button:focus-visible { border-color: var(--blue); outline: 3px solid rgba(37, 125, 224, .22); }
+    .button-primary { background: var(--blue); color: white; border-color: var(--blue); }
+    .button-danger { background: var(--critical); color: white; border-color: var(--critical); }
+    .grid { display: grid; gap: 17px; }
+    .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 17px; }
+    .layout { grid-template-columns: minmax(0, 1.34fr) minmax(320px, .82fr); align-items: start; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
+    .metric { min-height: 113px; }
+    .metric-label { color: var(--muted); font-size: .74rem; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; }
+    .metric-value { display: block; margin-top: 7px; font-size: 2rem; line-height: 1; font-weight: 780; letter-spacing: -.05em; }
+    .metric-note { display: block; color: var(--muted); font-size: .82rem; margin-top: 9px; }
+    .incident { border-left: 5px solid var(--critical); padding-left: 18px; }
+    .incident.clear { border-left-color: var(--good); }
+    .incident.blocked { border-left-color: var(--purple); }
+    .incident-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    .eyebrow { color: var(--critical); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 7px; }
+    .eyebrow.clear { color: var(--good); }
+    .eyebrow.blocked { color: var(--purple); }
+    .incident-title { font-size: 1.3rem; margin: 0; letter-spacing: -.02em; }
+    .summary { margin: 11px 0 0; font-size: 1rem; max-width: 740px; }
+    .badge { flex: none; border-radius: 999px; padding: 5px 10px; font-size: .74rem; font-weight: 800; letter-spacing: .07em; }
+    .badge.critical, .badge.high { color: #952527; background: var(--critical-soft); }
+    .badge.medium { color: #7b5200; background: var(--amber-soft); }
+    .badge.clear { color: var(--good); background: var(--good-soft); }
+    .badge.blocked { color: #5037b0; background: #f0edff; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; color: var(--muted); font-size: .84rem; }
+    .meta strong { color: var(--ink); font-weight: 700; }
+    .section-kicker { color: var(--faint); font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 10px; }
+    .explain-grid { grid-template-columns: 1fr 1fr; margin-top: 17px; }
+    .plain-list { list-style: none; padding: 0; margin: 0; }
+    .plain-list li { position: relative; padding: 8px 0 8px 22px; border-top: 1px solid var(--line); color: #37455a; font-size: .9rem; }
+    .plain-list li:first-child { border-top: 0; padding-top: 0; }
+    .plain-list li::before { content: ""; position: absolute; left: 0; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+    .plain-list li:first-child::before { top: 6px; }
+    .impact-list li::before { background: var(--critical); }
+    .response { margin-top: 17px; border: 1px solid #cfc7f6; background: #faf9ff; }
+    .response-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .response h2 { margin-bottom: 5px; }
+    .response-copy { margin: 0; color: var(--muted); font-size: .88rem; max-width: 650px; }
+    .approval { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd7fb; }
+    .approval.open { display: block; }
+    .approval label { display: block; font-size: .84rem; font-weight: 650; margin-bottom: 7px; }
+    .approval-row { display: flex; gap: 8px; }
+    .approval input { min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 10px 11px; background: white; color: var(--ink); }
+    .approval input:focus { outline: 3px solid rgba(106, 76, 226, .22); border-color: var(--purple); }
+    .response-note { font-size: .8rem; color: var(--muted); margin: 10px 0 0; }
+    .path { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 62px; }
+    .node { background: #edf5ff; border: 1px solid #b6d5f8; border-radius: 7px; padding: 9px 11px; font-weight: 700; font-size: .88rem; }
+    .node:last-child { background: var(--critical-soft); border-color: #edbabb; }
+    .arrow { color: var(--purple); font-size: 1.18rem; font-weight: 900; }
+    .timeline { list-style: none; padding: 1px 0 0 9px; margin: 0; }
+    .timeline li { position: relative; border-left: 2px solid #cfdaea; padding: 0 0 22px 27px; }
+    .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .timeline li::before { content: ""; position: absolute; left: -8px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--blue); border: 3px solid white; box-shadow: 0 0 0 1px var(--blue); }
+    .timeline li.suspicious::before { background: var(--critical); box-shadow: 0 0 0 1px var(--critical); }
+    .event-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .event-name { font-weight: 780; }
+    .event-time { color: var(--muted); font-size: .78rem; }
+    .event-detail { color: var(--muted); font-size: .84rem; margin-top: 4px; }
+    .event-reason { color: #8d2728; font-size: .81rem; margin-top: 5px; }
+    .evidence-list { list-style: none; padding: 0; margin: 0; }
+    .evidence-list li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .evidence-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .evidence-id { color: var(--purple); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .77rem; }
+    .evidence-reason { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+    .empty { color: var(--muted); padding: 12px 0; }
+    .footer { color: var(--muted); font-size: .78rem; margin: 20px 0 0; }
+    .toast { position: fixed; right: 24px; bottom: 24px; max-width: min(390px, calc(100vw - 48px)); background: var(--navy); color: white; border-radius: 9px; padding: 13px 16px; box-shadow: var(--shadow); transform: translateY(20px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+    @media (max-width: 980px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .layout { grid-template-columns: 1fr; } .intro { align-items: flex-start; flex-direction: column; } }
+    @media (max-width: 560px) { .shell { padding: 18px 14px; } .topbar-inner { padding: 16px 14px; } .metrics { gap: 10px; } .card { padding: 16px; } .explain-grid { grid-template-columns: 1fr; } .incident-head, .response-head { flex-direction: column; } .approval-row { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">AI</div><div><div class="brand-name">AI-IDS console</div><div class="brand-context">Synthetic cloud incident response</div></div></div>
+      <div class="top-status"><span class="status-dot" aria-hidden="true"></span>Monitoring local audit events</div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div><h1>Incident command</h1><p class="subtitle">Understand the activity first. Apply a response only after a person approves it.</p></div>
+      <div class="intro-actions"><span id="last-updated" class="status">Waiting for analysis</span><button class="button" id="refresh" type="button">Refresh analysis</button></div>
+    </section>
+
+    <section class="grid metrics" aria-label="Detection metrics">
+      <article class="card metric"><span class="metric-label">Active risk</span><strong class="metric-value" id="risk-score">—</strong><span class="metric-note" id="severity">Waiting for events</span></article>
+      <article class="card metric"><span class="metric-label">Events analyzed</span><strong class="metric-value" id="event-count">—</strong><span class="metric-note">Synthetic audit events</span></article>
+      <article class="card metric"><span class="metric-label">Suspicious events</span><strong class="metric-value" id="suspicious-count">—</strong><span class="metric-note">Explainable rule matches</span></article>
+      <article class="card metric"><span class="metric-label">Sessions</span><strong class="metric-value" id="session-count">—</strong><span class="metric-note" id="sequence-state">No sequence yet</span></article>
+    </section>
+
+    <section class="grid layout">
+      <div>
+        <article class="card incident" id="incident-card">
+          <div class="incident-head"><div><p class="eyebrow" id="eyebrow">Detection status</p><h2 class="incident-title" id="alert-status">No active alert</h2><p class="summary" id="summary">Run the synthetic activity simulator, then refresh this console.</p></div><span class="badge clear" id="severity-badge">CLEAR</span></div>
+          <div class="meta"><span><strong>Detected as:</strong> <span id="attack-type">No active threat</span></span><span><strong>Session:</strong> <span id="session-id">—</span></span></div>
+        </article>
+
+        <div class="grid explain-grid">
+          <article class="card"><p class="section-kicker">Plain-language explanation</p><h2>What happened</h2><ul class="plain-list" id="what-happened"><li>Nothing to explain yet.</li></ul></article>
+          <article class="card"><p class="section-kicker">Scope of impact</p><h2>What this means</h2><ul class="plain-list impact-list" id="impact"><li>No impact identified yet.</li></ul></article>
+        </div>
+
+        <article class="card response" id="response-card">
+          <div class="response-head"><div><p class="section-kicker">Human-approved response</p><h2 id="response-title">No response required</h2><p class="response-copy" id="response-copy">The detector will show a recommended action here when a confirmed sequence is found.</p></div><button class="button button-danger" id="prepare-block" type="button" hidden>Review block action</button></div>
+          <div class="approval" id="approval"><label for="approved-by">Confirm who is approving this action</label><div class="approval-row"><input id="approved-by" value="console-operator" maxlength="128"><button class="button button-danger" id="block-session" type="button">Block this session</button></div><p class="response-note">This MVP control blocks only the selected synthetic session. It does not change real AWS permissions.</p></div>
+        </article>
+
+        <article class="card" style="margin-top:17px"><h2>Reconstructed event timeline</h2><ol class="timeline" id="timeline" aria-live="polite"><li class="empty">No events available.</li></ol></article>
+      </div>
+
+      <aside class="grid">
+        <article class="card"><h2>Attack path</h2><div class="path" id="attack-path"><span class="empty">No path reconstructed.</span></div></article>
+        <article class="card"><h2>Evidence behind the alert</h2><ul class="evidence-list" id="evidence"><li class="empty">Evidence will appear here.</li></ul></article>
+      </aside>
+    </section>
+    <p class="footer">MVP detector: deterministic, evidence-backed rules. Source: local synthetic CloudTrail-style JSONL events. Blocking is deliberately gated by operator approval.</p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+  const formatTime = (value) => { if (!value || value === 'unknown') return 'Unknown time'; const date = new Date(value); return Number.isNaN(date.valueOf()) ? value : date.toLocaleString(); };
+  let currentAnalysis = null;
+  let toastTimer;
+  function showToast(message) { const toast = $('toast'); toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 4200); }
+  async function refreshAnalysis() {
+    $('refresh').disabled = true; $('refresh').textContent = 'Refreshing…';
+    try { const response = await fetch('/analysis', {cache: 'no-store'}); if (!response.ok) throw new Error(`HTTP ${response.status}`); currentAnalysis = await response.json(); render(currentAnalysis); }
+    catch (error) { $('summary').textContent = `Could not load analysis: ${error.message}`; showToast(`Analysis unavailable: ${error.message}`); }
+    finally { $('refresh').disabled = false; $('refresh').textContent = 'Refresh analysis'; }
+  }
+  function render(data) {
+    const metrics = data.metrics || {}; const severity = String(data.severity || 'clear').toLowerCase(); const blocked = Boolean(data.blocked);
+    $('risk-score').textContent = data.risk_score ?? 0; $('severity').textContent = blocked ? `BLOCKED · historical score ${data.historical_risk_score ?? 0}` : severity.toUpperCase(); $('event-count').textContent = metrics.total_events ?? 0; $('suspicious-count').textContent = metrics.suspicious_events ?? 0; $('session-count').textContent = metrics.sessions_analyzed ?? 0; $('sequence-state').textContent = data.sequence_found ? 'Attack sequence detected' : 'No known sequence';
+    $('last-updated').textContent = `Updated ${formatTime(data.analyzed_at)}`; $('alert-status').textContent = blocked ? 'Session blocked by operator' : (data.alert_status === 'ALERT' ? 'Security alert detected' : 'No active alert'); $('summary').textContent = data.summary || 'No summary available.'; $('attack-type').textContent = data.attack_type || 'No active threat'; $('session-id').textContent = data.session_id || '—';
+    $('eyebrow').textContent = blocked ? 'Response applied' : (data.alert_status === 'ALERT' ? 'Needs attention' : 'Detection status'); $('eyebrow').className = `eyebrow ${blocked ? 'blocked' : severity === 'clear' ? 'clear' : ''}`;
+    $('incident-card').className = `card incident ${blocked ? 'blocked' : severity === 'clear' ? 'clear' : ''}`; const badge = $('severity-badge'); badge.textContent = blocked ? 'BLOCKED' : severity.toUpperCase(); badge.className = `badge ${blocked ? 'blocked' : severity}`;
+
+    $('what-happened').innerHTML = (data.what_happened || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('') || '<li>Nothing to explain yet.</li>'; $('impact').innerHTML = (data.impact || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('') || '<li>No impact identified yet.</li>';
+    const recommendation = data.recommended_action || {}; $('response-title').textContent = blocked ? 'The session is blocked' : (recommendation.title || 'Review the evidence'); $('response-copy').textContent = blocked ? `Approved by ${data.block_info?.approved_by || 'operator'}. Reason: ${data.block_info?.reason || 'Response control applied.'}` : (recommendation.reason || 'Review the evidence before taking action.'); $('prepare-block').hidden = blocked || !data.session_id || !recommendation.requires_human_approval; $('approval').classList.remove('open');
+    if (blocked) { $('response-card').style.borderColor = '#cfc7f6'; } else { $('response-card').style.borderColor = ''; }
+
+    const timeline = data.timeline || []; $('timeline').innerHTML = timeline.length ? timeline.map((event) => `<li class="${event.suspicious ? 'suspicious' : ''}"><div class="event-top"><span class="event-name">${escapeHtml(event.event_name)}</span><span class="event-time">${escapeHtml(formatTime(event.event_time))}</span></div><div class="event-detail">Actor: <strong>${escapeHtml(event.actor)}</strong> · Resource: <strong>${escapeHtml(event.resource)}</strong> · Result: ${escapeHtml(event.result)} · Score: <strong>${escapeHtml(event.score)}</strong></div>${event.reasons?.length ? `<div class="event-reason">${event.reasons.map(escapeHtml).join(' · ')}</div>` : ''}</li>`).join('') : '<li class="empty">No events available.</li>';
+    const path = data.attack_path || []; $('attack-path').innerHTML = path.length ? path.map((node, index) => `${index ? '<span class="arrow" aria-hidden="true">→</span>' : ''}<span class="node">${escapeHtml(node)}</span>`).join('') : '<span class="empty">No path reconstructed.</span>';
+    const evidence = data.evidence || []; $('evidence').innerHTML = evidence.length ? evidence.map((item) => `<li><div><strong>${escapeHtml(item.event_name)}</strong> <span class="evidence-id">${escapeHtml(item.event_id)}</span></div><div class="evidence-reason">Score ${escapeHtml(item.score)} · ${item.reasons.map(escapeHtml).join(' · ')}</div></li>`).join('') : '<li class="empty">No suspicious evidence.</li>';
+  }
+  $('prepare-block').addEventListener('click', () => $('approval').classList.add('open'));
+  $('block-session').addEventListener('click', async () => {
+    if (!currentAnalysis?.session_id) return;
+    const approvedBy = $('approved-by').value.trim() || 'console-operator';
+    if (!window.confirm(`Block session ${currentAnalysis.session_id}? Future synthetic actions will be denied.`)) return;
+    $('block-session').disabled = true;
+    try {
+      const response = await fetch('/response/block', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({session_id: currentAnalysis.session_id, approved_by: approvedBy, reason: 'Confirmed IAM role-abuse sequence; operator approved session containment.'})});
+      const result = await response.json(); if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+      showToast('Session blocked. Refreshing incident state.'); await refreshAnalysis();
+    } catch (error) { showToast(`Block failed: ${error.message}`); } finally { $('block-session').disabled = false; }
+  });
+  $('refresh').addEventListener('click', refreshAnalysis); refreshAnalysis();
+</script>
+</body>
+</html>
